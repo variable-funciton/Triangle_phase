@@ -49,7 +49,10 @@ tabs = st.tabs(["① 有名角と三角関数の値", "② ラジアンと扇形
 # =====================================================================
 # ① 有名角
 # =====================================================================
-with tabs[0]:
+# タブの中身は @st.fragment の関数にしてある。タブの中のウィジェットを動かしたときは、
+# そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らないので速い)。
+@st.fragment
+def _tab1():
     st.markdown("#### 60分法（度数法）と弧度法")
     st.latex(r"180^\circ = \pi\ \text{rad},\qquad x^\circ = x\times\frac{\pi}{180}\ \text{rad},\qquad"
              r"\theta\ \text{rad} = \theta\times\frac{180^\circ}{\pi}")
@@ -107,10 +110,15 @@ with tabs[0]:
         fig.update_yaxes(range=[-1.5, 1.5], zeroline=True, zerolinecolor="black", dtick=0.5, scaleanchor="x", scaleratio=1)
         st.plotly_chart(fig, key="bs_unit")
 
+
+with tabs[0]:
+    _tab1()
+
 # =====================================================================
 # ② ラジアンと扇形
 # =====================================================================
-with tabs[1]:
+@st.fragment
+def _tab2():
     st.markdown("#### ラジアン（弧度）の定義")
     st.markdown("半径 r の円で、**半径と同じ長さの弧** に対する中心角を **1 ラジアン** という。"
                 "半径の大きさによらず同じ角になる。円周は 2πr なので、1 周 360° は 2π ラジアン。")
@@ -149,10 +157,15 @@ with tabs[1]:
         fig2.update_yaxes(range=[-lim, lim], zeroline=True, zerolinecolor="black", scaleanchor="x", scaleratio=1)
         st.plotly_chart(fig2, key="bs_sector")
 
+
+with tabs[1]:
+    _tab2()
+
 # =====================================================================
 # ③ 三角比と相互関係
 # =====================================================================
-with tabs[2]:
+@st.fragment
+def _tab3():
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
         st.markdown("**直角三角形での定義（三角比）**")
@@ -184,10 +197,15 @@ with tabs[2]:
     )
     st.page_link("views/general_form.py", label="グラフの変形は「一般形」のページで", icon="🌊")
 
+
+with tabs[2]:
+    _tab3()
+
 # =====================================================================
 # ④ 正弦定理・余弦定理
 # =====================================================================
-with tabs[3]:
+@st.fragment
+def _tab4():
     c1, c2 = st.columns(2)
     with c1, st.container(border=True):
         st.markdown("**正弦定理**（R は外接円の半径）")
@@ -243,10 +261,15 @@ with tabs[3]:
         st.plotly_chart(fig3, key="bs_triangle")
     st.caption("A = 90° にすると余弦定理は三平方の定理 a² = b² + c² になる（cos 90° = 0）。")
 
+
+with tabs[3]:
+    _tab4()
+
 # =====================================================================
 # ⑤ 加法定理とそこから導く公式
 # =====================================================================
-with tabs[4]:
+@st.fragment
+def _tab5():
     def show(group):
         for f in FORMULAS:
             if f["group"] == group:
@@ -285,10 +308,15 @@ with tabs[4]:
             "- **加法定理** を逆向きに使う → **合成**"
         )
 
+
+with tabs[4]:
+    _tab5()
+
 # =====================================================================
 # ⑥ 数値で確かめる
 # =====================================================================
-with tabs[5]:
+@st.fragment
+def _tab6():
     st.markdown("公式を選び、角を入れて **左辺と右辺の値が等しくなる** ことを確かめよう。")
     g = st.selectbox("分類", GROUPS, key="bs_group")
     flist = [f for f in FORMULAS if f["group"] == g]
@@ -319,3 +347,7 @@ with tabs[5]:
         st.caption("合成は a = √3, b = 1 の例（√3 sin α + cos α = 2 sin(α + 30°)）で確かめています。")
     if f["group"] == "角の変換":
         st.caption("角の変換公式は、表示した式のうち 1 つ（sin か cos）を確かめています。")
+
+
+with tabs[5]:
+    _tab6()

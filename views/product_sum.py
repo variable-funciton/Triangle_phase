@@ -163,7 +163,10 @@ with c2, st.container(border=True):
 tab1, tab2, tab3, tab4 = st.tabs(["① 加法定理から導く", "② 数値で確かめる", "③ グラフで見る（うなり）", "④ 類題と解き方"])
 
 # ---------------- ① 導き方 ----------------
-with tab1:
+# タブの中身は @st.fragment の関数にしてある。タブの中のウィジェットを動かしたときは、
+# そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らないので速い)。
+@st.fragment
+def _tab1():
     LABEL = {"sc": "sin α cos β", "cs": "cos α sin β", "cc": "cos α cos β", "ss": "sin α sin β"}
     key = st.radio("導く公式", list(DERIVE), horizontal=True, format_func=lambda k: LABEL[k], key="ps_derive")
     e1, e2, how, res = DERIVE[key]
@@ -179,8 +182,13 @@ with tab1:
     st.latex(FORMULAS[PAIR[key]]["tex"])
     st.caption("公式を忘れても、加法定理から 1 分で作り直せる。丸暗記より「作り方」を覚えよう。")
 
+
+with tab1:
+    _tab1()
+
 # ---------------- ② 数値で確かめる ----------------
-with tab2:
+@st.fragment
+def _tab2():
     EXAMPLES = {
         "自由に設定": None,
         "sin 52.5° cos 7.5°（積 → 和）": ("sc", F(105, 2), F(15, 2)),
@@ -232,8 +240,13 @@ with tab2:
     if not isinstance(rv, Q236):
         st.caption("右辺の角が 15° の倍数でないため、小数で表示しています。α, β（A, B）を変えて、右辺が有名角になる組を探してみよう。")
 
+
+with tab2:
+    _tab2()
+
 # ---------------- ③ グラフで見る ----------------
-with tab3:
+@st.fragment
+def _tab3():
     mode = st.radio("見るもの", ["和 → 積（うなり）", "積 → 和（2 つの波に分ける）"], horizontal=True, key="ps_mode")
     g1, g2, g3 = st.columns(3)
     mm = g1.slider("m", 1, 20, 11, key="ps_m")
@@ -275,8 +288,13 @@ with tab3:
         st.plotly_chart(fig, key="ps_prod")
         st.markdown("青い積のグラフは、点線（周波数 m + n）と破線（周波数 m − n）の **2 つの波の和** にちょうど一致します。")
 
+
+with tab3:
+    _tab3()
+
 # ---------------- ④ 類題と解き方 ----------------
-with tab4:
+@st.fragment
+def _tab4():
     st.caption("課題と同じ型の類題です。まず自分で解いてから「解き方」を開こう。")
     PROBLEMS = [
         (r"\sin 52.5^\circ \cos 7.5^\circ \text{ の値}",
@@ -315,3 +333,7 @@ with tab4:
         "- 方程式を「積 = 0」の形にして解く（類題7）\n"
         "- 物理：2 つの音のうなり、交流の電力（電圧 × 電流 = sin × sin）の計算"
     )
+
+
+with tab4:
+    _tab4()

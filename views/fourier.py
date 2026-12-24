@@ -71,7 +71,10 @@ tab1, tab2, tab3, tab4 = st.tabs(["① 項を足していく", "② 足してい
 # =====================================================================
 # ① 項を足していく
 # =====================================================================
-with tab1:
+# タブの中身は @st.fragment の関数にしてある。タブの中のウィジェットを動かしたときは、
+# そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らないので速い)。
+@st.fragment
+def _tab1():
     st.markdown(f"**{w['name']}** は、次のように表されます。{w['note']}")
     st.latex(r"y = " + w["tex"])
     st.markdown(f"いまは **{N} 倍の波まで**（0 でない項 {len(ts)} 個{' + 定数' if w['a0'] else ''}）を足しています。")
@@ -105,11 +108,17 @@ with tab1:
     st.plotly_chart(fig2, key="fo_spec")
     st.caption("このような棒グラフを **スペクトル** という。音なら「どの高さの音がどれだけ混ざっているか」を表す。")
 
+
+with tab1:
+    _tab1()
+
 # =====================================================================
 # ② アニメーション
 # =====================================================================
-with tab2:
-    st.markdown(f"**{w['name']}** に向かって、1 倍、2 倍、3 倍 … の波を順に足していきます。")
+@st.cache_data(show_spinner=False)
+def anim_figure(key):
+    """アニメーションの図(30 コマ)。波ごとに 1 回だけ作り、あとは使い回す"""
+    w = WAVES[key]
     NMAX = 30
     x = x_grid(-2, 2, n=1200)
     target = go.Scatter(x=x, y=w["func"](x), mode="lines", name="目標の波", line=dict(color=C_TARGET, width=2, dash="dash"))
@@ -142,13 +151,25 @@ with tab2:
     style_axes(fig3, -2, 2, max(abs(YR[key][0]), abs(YR[key][1])), "rad", height=520)
     fig3.update_layout(margin=dict(l=10, r=10, t=40, b=110))
     fig3.update_yaxes(range=list(YR[key]), dtick=0.5 if YR[key][1] < 2 else 1)
+    return fig3
+
+
+@st.fragment
+def _tab2():
+    st.markdown(f"**{w['name']}** に向かって、1 倍、2 倍、3 倍 … の波を順に足していきます。")
+    fig3 = anim_figure(key)
     st.plotly_chart(fig3, key=f"fo_anim_{key}")
     st.caption("青い線は、その回に新しく足した n 倍の波。0 の回（矩形波の偶数倍など）は何も足されない。")
+
+
+with tab2:
+    _tab2()
 
 # =====================================================================
 # ③ 自分で波を作る
 # =====================================================================
-with tab3:
+@st.fragment
+def _tab3():
     st.markdown(r"$y = b_1\sin x + b_2\sin 2x + \cdots + b_6\sin 6x$ の係数を自分で決めて、どんな波ができるか試してみよう。")
     PRESETS = {
         "自由に設定": None,
@@ -187,10 +208,15 @@ with tab3:
     st.latex(r"y = " + (terms_txt or "0"))
     st.caption("どんな係数にしても、和の波は 2π ごとに同じ形をくり返す（どの sin nx も 2π ごとにもとに戻るから）。")
 
+
+with tab3:
+    _tab3()
+
 # =====================================================================
 # ④ しくみと使いみち
 # =====================================================================
-with tab4:
+@st.fragment
+def _tab4():
     st.markdown("#### なぜ足すと周期関数になるの？")
     st.markdown(
         r"$\sin nx$ の周期は $\dfrac{2\pi}{n}$（「一般形」のページの $B = n$ の場合）。"
@@ -218,3 +244,7 @@ with tab4:
         "- **画像・音声の圧縮**：JPEG や MP3 は、波を周波数ごとに分け、目や耳で気づきにくい成分を省いてデータを小さくしている。\n"
         "- **通信・信号処理**：雑音を取り除く（フィルター）、電波に情報をのせる、などの基本になっている。"
     )
+
+
+with tab4:
+    _tab4()

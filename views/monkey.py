@@ -148,7 +148,10 @@ m[3].metric("ぶつかる高さ", f"{hit_height(a, b, v0):.2f} m" if hit_height(
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["① 発射してみる", "② 当たる条件", "③ 条件を崩すと？", "④ 式で確かめる", "⑤ 📖 詳しい解説"])
 
 # ---------------- ① 発射してみる ----------------
-with tab1:
+# タブの中身は @st.fragment の関数にしてある。タブの中のウィジェットを動かしたときは、
+# そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らないので速い)。
+@st.fragment
+def _tab1():
     show_ghost = st.checkbox("重力がないときの A の位置と、落ちた距離 ½gt² を表示", value=True, key="mk_ghost")
     shot = Shot(a, b, v0)
     result_message(shot)
@@ -161,8 +164,13 @@ with tab1:
     if v0 < vm:
         st.info(f"初速度を {vm:.2f} m/s より大きくすると、地面に落ちる前にぶつかります。")
 
+
+with tab1:
+    _tab1()
+
 # ---------------- ② 当たる条件 ----------------
-with tab2:
+@st.fragment
+def _tab2():
     st.markdown(r"狙いどおり・同時に放せば、ぶつかる高さは $\;h = b - \dfrac{g(a^2 + b^2)}{2v_0^2}\;$。"
                 r"これが **0 より大きい**（地面より上）なら空中で当たります。")
     vs = np.linspace(max(1.0, vm * 0.45), vm * 3, 300)
@@ -194,8 +202,13 @@ with tab2:
         "- 初速度が v_min より小さいと、空中でぶつかる前に地面に落ちてしまう。"
     )
 
+
+with tab2:
+    _tab2()
+
 # ---------------- ③ 条件を崩すと？ ----------------
-with tab3:
+@st.fragment
+def _tab3():
     st.markdown("モンキーハンティングで当たるには **「B を狙って投げる」「B と同時に放す」** の 2 つが必要です。片方を崩してみよう。")
     c1, c2 = st.columns(2)
     off = c1.slider("狙いのずれ（上向きが＋）[°]", -10, 10, 3, key="mk_off")
@@ -212,8 +225,13 @@ with tab3:
         "- どちらも 0 にすると、必ず当たる（初速度が十分なら）。"
     )
 
+
+with tab3:
+    _tab3()
+
 # ---------------- ④ 式で確かめる ----------------
-with tab4:
+@st.fragment
+def _tab4():
     st.markdown(r"**手順1** 狙う角度 $\theta$ は、点 $(a, b)$ を見上げる角")
     st.latex(r"\tan\theta = \frac{b}{a},\qquad \cos\theta = \frac{a}{\sqrt{a^2 + b^2}},\qquad \sin\theta = \frac{b}{\sqrt{a^2 + b^2}}")
     st.markdown("**手順2** A と B の運動")
@@ -236,8 +254,17 @@ with tab4:
             "最初に B を狙って投げているので、必ず B に届きます（ただし、それまでに地面に着かなければ）。"
         )
 
+
+with tab4:
+    _tab4()
+
 # =====================================================================
 # ⑤ 詳しい解説
 # =====================================================================
-with tab5:
+@st.fragment
+def _tab5():
     render_explain(a, b, v0)
+
+
+with tab5:
+    _tab5()

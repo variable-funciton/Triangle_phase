@@ -118,7 +118,10 @@ else:
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["① 投げてみる", "② 角度を変えて比べる", "③ 飛距離のグラフ", "④ 式で確かめる", "⑤ 📖 詳しい解説"])
 
 # ---------------- ① 投げてみる ----------------
-with tab1:
+# タブの中身は @st.fragment の関数にしてある。タブの中のウィジェットを動かしたときは、
+# そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らないので速い)。
+@st.fragment
+def _tab1():
     o1, o2 = st.columns(2)
     with45 = o1.checkbox("45° のボールも同時に投げる", value=theta != 45, key="pj_with45")
     show_v = o2.checkbox("速度ベクトル（水平・鉛直成分）を表示", value=True, key="pj_showv")
@@ -137,8 +140,13 @@ with tab1:
         st.caption("緑：水平方向の速度 v₀cosθ（ずっと一定）、橙：鉛直方向の速度 v₀sinθ − gt（最高点で 0、そのあと下向き）、"
                    "黒：実際の速度。")
 
+
+with tab1:
+    _tab1()
+
 # ---------------- ② 角度を変えて比べる ----------------
-with tab2:
+@st.fragment
+def _tab2():
     st.markdown(f"初速度 {v0} m/s のまま、15° きざみの 5 つの角度で **同時に** 投げます。")
     balls2 = [dict(theta=a, name=f"{a}°", color=c, width=4 if a == 45 else 2.5) for a, c in ANGLE_COLORS.items()]
     fig2 = animated_figure(balls2, v0, height=500)
@@ -157,8 +165,13 @@ with tab2:
         "- 角度を大きくすると高く・長く飛ぶが、横に進む速さ v₀cosθ が小さくなるので、遠くへは行かない。"
     )
 
+
+with tab2:
+    _tab2()
+
 # ---------------- ③ 飛距離のグラフ ----------------
-with tab3:
+@st.fragment
+def _tab3():
     ths = np.linspace(0, 90, 361)
     Ls = [range_(v0, t) for t in ths]
     Hs = [max_height(v0, t) for t in ths]
@@ -189,8 +202,13 @@ with tab3:
         r"山の頂上が $45^\circ$、同じ高さの点の組（黒い点）が余角 $\theta$ と $90^\circ - \theta$ です。"
     )
 
+
+with tab3:
+    _tab3()
+
 # ---------------- ④ 式で確かめる ----------------
-with tab4:
+@st.fragment
+def _tab4():
     st.markdown("**手順1** 地面に落ちる時刻 T を求める（y = 0）")
     st.latex(r"v_0\sin\theta\cdot t - \frac{1}{2}g t^2 = 0 \;\Longrightarrow\; t\left(v_0\sin\theta - \frac{g}{2}t\right) = 0"
              r"\;\Longrightarrow\; T = \frac{2v_0\sin\theta}{g}")
@@ -217,8 +235,17 @@ with tab4:
             "- このページは「空気抵抗なし・地面から投げる」という理想化したモデルで考えている。"
         )
 
+
+with tab4:
+    _tab4()
+
 # =====================================================================
 # ⑤ 詳しい解説
 # =====================================================================
-with tab5:
+@st.fragment
+def _tab5():
     render_explain(v0, theta)
+
+
+with tab5:
+    _tab5()
