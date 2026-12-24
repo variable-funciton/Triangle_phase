@@ -15,16 +15,20 @@ PAGES = {
     "基礎知識": [
         st.Page("views/basics.py", title="三角比・三角関数の公式まとめ", icon="📚", url_path="basics"),
         st.Page("views/ex_basics.py", title="演習（基礎）", icon="✏️", url_path="ex_basics"),
+        st.Page("views/ex_basics_plus.py", title="演習（基礎の発展）", icon="✏️", url_path="ex_basics_plus"),
     ],
     "三角関数のグラフ": [
         st.Page("views/general_form.py", title="一般形 y = A sin B(x − α) + β", icon="🌊",
                 url_path="general_form"),
         st.Page("views/phase_shift.py", title="sin と cos の位相差", icon="🔁", url_path="phase_shift"),
         st.Page("views/ex_graph.py", title="演習（グラフ）", icon="✏️", url_path="ex_graph"),
+        st.Page("views/ex_equation_plus.py", title="演習（三角方程式・不等式の発展）", icon="✏️",
+                url_path="ex_equation_plus"),
     ],
     "グラフの変換と合成": [
         st.Page("views/tent_map.py", title="テントマップの変換と合成", icon="⛺", url_path="tent_map"),
         st.Page("views/ex_transform.py", title="演習（変換と合成）", icon="✏️", url_path="ex_transform"),
+        st.Page("views/ex_periodic.py", title="演習（いろいろな周期関数のグラフ）", icon="✏️", url_path="ex_periodic"),
     ],
     "加法定理の応用": [
         st.Page("views/addition_theorem.py", title="加法定理とその証明", icon="➕", url_path="addition_theorem"),

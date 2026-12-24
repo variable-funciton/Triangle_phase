@@ -52,6 +52,9 @@ Streamlit Community Cloud で公開する、三角関数の学習用 Web アプ�
 | 演習（物理への応用） | 飛距離、滞空時間、単振動の周期、波、リサージュ / 最高点、モンキーハンティング | `exercises/physics.py` |
 | 演習（学科別の応用） | 【共通】【機械】【電気】【化学】【都市】の 16 の型（学科でしぼれる） | `exercises/applied.py` |
 | 演習（発展） | 逆三角関数の値、接線の傾き、テイラー展開の係数、球面座標→直交座標、緯線の長さ、大円距離、球面三角形の面積 / arcsin(sin θ)、テイラー展開で近似値、球面の余弦法則 | `exercises/advanced.py` |
+| 演習（基礎の発展） | 相互関係（sin θ + cos θ の値から積・3乗の和など）、式の簡単化、扇形の半径（面積と中心角から） | `exercises/shared/ex_trig1.py` |
+| 演習（三角方程式・不等式の発展） | 2次の三角方程式・不等式（相互関係でそろえる・tan）、位相のずれ sin(θ − α) = v、周期のちがう関数 sin 2θ = v | `exercises/shared/ex_trig1.py`・`ex_trig_eq.py` |
+| 演習（いろいろな周期関数のグラフ） | sin・cos のパターン7、テントマップ・矩形波・ノコギリ波・\|x\|・1 − \|x\| のグラフをパターン1〜7で、テントマップ f(f(x)) | `exercises/shared/ex_transform.py` |
 
 - 難易度と問題の型を選び、4 択で解く。答えを選ぶと正誤と、誤答なら間違えやすい点（`why`）が出る。ヒントは 1 段ずつ。
 - 「セット番号」が同じなら同じ問題が出る。「同じ型でもう一問」で数値だけを変えた類題になる。
@@ -61,6 +64,13 @@ Streamlit Community Cloud で公開する、三角関数の学習用 Web アプ�
   （初回のデプロイは数分長くかかる）。LaTeX がない環境では、代わりに印刷用ページ（.html）を出す。
 - 問題を増やすときは、`exercises/*.py` に生成関数（`random.Random` を受け取り `Problem` を返す）を書いて `REGISTRY` に登録する。
   誤答は典型的な間違いから作り、`why` にその誤答を選んだときの指摘を書く。`python -m tests.test_exercises` で全部の型を確かめられる。
+
+### 試験問題の作成アプリ(Project-TS)と同じ型(`exercises/shared/`)
+
+後期中間の試験で使った型を、試験の実施後(2026年12月)に演習へ同期した。`exercises/shared/` の .py は
+Project-TS の `topics/` にある同じ名前のファイルの**そのままのコピー**で、正本は Project-TS。直すときは Project-TS 側を直してから
+コピーし、Project-TS で `python tests/check_sync.py ../sequence-lab ../Triangle_phase` を実行して一致を確かめる。
+画面・LaTeX は `exercises/shared/ex_core.py`(sequence-lab の演習と同じもの)。後期期末の範囲の型は、試験が終わってから同期する。
 
 ## ファイル構成
 
@@ -95,6 +105,7 @@ assets/               ブラウザ側で動く画面（スライダーを動か�
   common.css / common_core.js / common_ui.js   共通の見た目・計算・部品
   <名前>.html / <名前>_core.js                  各ページの画面と計算（ページのファイル名と同じ名前）
 exercises/            演習（core.py：画面・LaTeX・PDF、fig.py：図、各単元の問題生成）
+  shared/             Project-TS と同じファイル（後期中間の範囲の型。直接編集しない）
 utils/                共通部品
   formulas.py         公式の一覧（表示用 LaTeX と数値確認用の関数）・三角形の計算
   angles.py           π の分数・度数の表示（π/2, −3π/4, 90° など）
@@ -137,7 +148,16 @@ node tests/test_applied_js.js       # 学科別の応用ページ（JavaScript�
 node tests/test_spherical_js.js     # 球面座標・球面三角形（JavaScript）のテスト
 python -m tests.test_spherical      # 球面三角法の公式（解説の表）の数値確認
 python -m tests.test_exercises      # 演習の問題生成のテスト
+python -m tests.test_shared_exercises   # Project-TS と同じ型の演習のテスト
 ```
+
+## 計算を速くするしくみ(st.fragment)
+
+タブのあるページ(公式まとめ・合成・積和と和積・テントマップ・フーリエ級数・斜方投射・モンキーハンティング・バネ)は、
+タブの中身を `@st.fragment` の関数(`_tab1`, `_tab2`, …)にしてある。タブの中のスライダーなどを動かしたときは、
+そのタブだけを計算し直す(ほかのタブのグラフを作り直して送らない)。サイドバーなど全タブ共通のウィジェットを動かしたときは、
+これまでどおりページ全体を計算し直す。タブの中で作った変数はほかのタブから使えないので、ページを直すときはタブごとに完結させる。
+フーリエ級数のアニメーションの図(30 コマ)は `st.cache_data` で波ごとに1回だけ作る。
 
 ## ページの追加方法
 
